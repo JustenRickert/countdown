@@ -11,12 +11,6 @@ const playSoundFile = (file: string) => {
   });
 };
 
-const sequentialp = async <Fn extends () => Promise<void>>(ps: Fn[]) => {
-  for (const p of ps) {
-    await p();
-  }
-};
-
 const numberToSoundFiles = (n: number) => {
   if (n < 21) {
     return [`${n}.m4a`];
