@@ -3,15 +3,9 @@ import "./app.css";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const playSoundFile = (file: string) => {
-  return new Promise<void>((resolve) => {
-    const audio = new Audio(`sounds/${file}`);
-    audio.play();
-    audio.addEventListener("ended", () => resolve());
-  });
-};
+const range = (n: number) => Array.from({ length: n }).map((_, i) => i);
 
-const numberToSoundFiles = (n: number) => {
+const numberToSoundFilenames = (n: number) => {
   if (n < 21) {
     return [`${n}.m4a`];
   }
@@ -19,6 +13,24 @@ const numberToSoundFiles = (n: number) => {
   const ones = n % 10;
   if (ones === 0) return [`${tens}.m4a`];
   return [`${tens}.m4a`, `${ones}.m4a`];
+};
+
+const soundFiles: Record<string, HTMLAudioElement> = Object.fromEntries(
+  [...new Set(range(61).flatMap(numberToSoundFilenames))].map((filename) => {
+    const audio = new Audio(`sounds/${filename}`);
+    audio.load();
+    return [filename, audio];
+  }),
+);
+
+const playSoundFile = (filename: string) => {
+  return new Promise<void>((resolve) => {
+    const audio = soundFiles[filename];
+    audio.pause();
+    audio.currentTime = 0;
+    audio.play();
+    audio.addEventListener("ended", () => resolve());
+  });
 };
 
 export function App() {
@@ -37,8 +49,7 @@ export function App() {
 
   useEffect(() => {
     if (!started) return;
-    console.log("should play", countdown);
-    const [tensSound, onesSound] = numberToSoundFiles(countdown);
+    const [tensSound, onesSound] = numberToSoundFilenames(countdown);
     playSoundFile(tensSound);
     if (onesSound) wait(300).then(() => playSoundFile(onesSound));
   }, [started, countdown]);
